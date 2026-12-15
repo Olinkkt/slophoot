@@ -21,6 +21,7 @@ export const GAME_ERRORS = {
 } as const;
 
 export const HOST_ERRORS = {
+  signIn: "Sign in with the host password first.",
   noRooms: "No rooms available, try again later.",
   tooFast: "Please wait a moment before creating another room.",
   tooMany: "Too many rooms from this network. Try again later.",

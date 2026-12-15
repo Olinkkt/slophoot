@@ -610,4 +610,20 @@ describe("game socket", () => {
       limiter,
     );
   });
+
+  it("asks for a host session before creating a room", { timeout: 5000 }, async () => {
+    process.env.HOST_PASSWORD = "secret";
+    try {
+      await withServer(createRoomStore(), async (port) => {
+        const stranger = await connect(port);
+        openClients.push(stranger);
+
+        const refused = waitFor<HostErrorPayload>(stranger, "host:error");
+        stranger.emit("host:create");
+        assert.equal((await refused).message, HOST_ERRORS.signIn);
+      });
+    } finally {
+      delete process.env.HOST_PASSWORD;
+    }
+  });
 });

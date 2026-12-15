@@ -11,6 +11,7 @@ import type {
 } from "../shared/events";
 import { GAME_ERRORS, HOST_ERRORS, JOIN_ERRORS, normalizePin } from "../shared/validation";
 import { createGameManager, type GameQuiz } from "./game";
+import { isHostAllowed } from "./host-auth";
 import { getQuizStore } from "./quizzes";
 import { createCreateLimiter, type CreateLimiter } from "./rate-limit";
 import {
@@ -239,6 +240,11 @@ export function attachGameServer(
 
   io.on("connection", (socket) => {
     socket.on("host:create", () => {
+      if (!isHostAllowed(socket.handshake.headers.cookie)) {
+        socket.emit("host:error", { message: HOST_ERRORS.signIn, code: "invalid" });
+        return;
+      }
+
       const decision = limiter.tryAcquire(socket.id, clientAddress(socket));
       if (!decision.ok) {
         socket.emit("host:error", { message: decision.message });

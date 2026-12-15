@@ -1,4 +1,6 @@
 import { connection } from "next/server";
+import { isHostAllowed } from "@/server/host-auth";
+import { HOST_ERRORS } from "@/shared/validation";
 import { QUIZ_ERRORS, validateQuizInput } from "@/shared/quiz";
 import { MAX_STORED_QUIZZES, getQuizStore } from "@/server/quizzes";
 
@@ -10,8 +12,12 @@ function failure(message: string, status: number): Response {
 }
 
 // `cacheComponents` rejects `dynamic = "force-dynamic"`, so `connection()` opts out per request.
-export async function GET(): Promise<Response> {
+export async function GET(request: Request): Promise<Response> {
   await connection();
+
+  if (!isHostAllowed(request.headers.get("cookie"))) {
+    return failure(HOST_ERRORS.signIn, 401);
+  }
 
   try {
     return Response.json(getQuizStore().list(), { headers: NO_STORE });
@@ -22,6 +28,10 @@ export async function GET(): Promise<Response> {
 }
 
 export async function POST(request: Request): Promise<Response> {
+  if (!isHostAllowed(request.headers.get("cookie"))) {
+    return failure(HOST_ERRORS.signIn, 401);
+  }
+
   if (!(request.headers.get("content-type") ?? "").toLowerCase().startsWith("application/json")) {
     return failure(QUIZ_ERRORS.invalid, 415);
   }

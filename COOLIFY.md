@@ -50,6 +50,7 @@ Navigate to the **Environment Variables** tab in your application and set the fo
 | `HOST` | `0.0.0.0` | Binds server to all interfaces inside the Docker container. |
 | `ALLOWED_HOSTS` | `quiz.example.com` *(optional)* | Comma-separated list of allowed hostnames (without `https://`). Protects against DNS rebinding. If unset, all incoming hosts are allowed. |
 | `ALLOWED_ORIGINS` | `https://quiz.example.com` *(optional)* | Comma-separated list of allowed WebSocket browser origins. If unset, origins matching the request `Host` header are allowed automatically. |
+| `HOST_PASSWORD` | `choose-a-password` **(set this)** | Protects the host screen, the editor and the quiz API. Runtime only, never "Available at Buildtime". If unset, anyone can host and edit quizzes. |
 | `HOST_CREATE_COOLDOWN_MS` | `1000` *(optional)* | Cooldown in milliseconds between room creation attempts per connection (default: `1000`). |
 | `HOST_CREATE_MAX_PER_IP` | `20` *(optional)* | Maximum active rooms allowed per client IP (default: `20`). |
 | `OPENAI_API_KEY` | `sk-...` *(optional)* | Turns on AI quiz generation in the editor. Runtime only, never "Available at Buildtime". Without it the AI panel is hidden. |

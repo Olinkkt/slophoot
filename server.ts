@@ -4,6 +4,7 @@ import { parse } from "node:url";
 import next from "next";
 import { Server } from "socket.io";
 import type { ClientToServerEvents, ServerToClientEvents } from "./src/shared/events";
+import { hostPassword } from "./src/server/host-auth";
 import { isAllowedHost, socketAllowRequest } from "./src/server/origin";
 import { applySecurityHeaders, isSocketIoRequest } from "./src/server/security-headers";
 import { attachGameServer } from "./src/server/socket";
@@ -124,6 +125,9 @@ void app.prepare().then(() => {
       lan: lanAddresses(),
     })) {
       console.log(line);
+    }
+    if (!hostPassword()) {
+      console.warn("> HOST_PASSWORD is not set: anyone can host games and edit quizzes.");
     }
   };
 

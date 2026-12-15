@@ -1,6 +1,6 @@
 # Slophoot
 
-Self-hosted Kahoot-style quiz. The GitHub repository is [Olinkkt/vibehoot](https://github.com/Olinkkt/vibehoot); the app name is Slophoot. A host creates a room, players join with a PIN and nickname, the host picks a quiz and starts it, and everyone plays timed multiple-choice rounds with scoring, streaks and a final podium. Quizzes are made in the editor at `/editor` and stored in SQLite. Room and game state live in memory and are cleared when the server restarts. Players cannot join once a game has started, and a player who disconnects mid-game leaves it.
+Self-hosted Kahoot-style quiz. The GitHub repository is [Olinkkt/slophoot](https://github.com/Olinkkt/slophoot); the app name is Slophoot. A host creates a room, players join with a PIN and nickname, the host picks a quiz and starts it, and everyone plays timed multiple-choice rounds with scoring, streaks and a final podium. Quizzes are made in the editor at `/editor` and stored in SQLite. Room and game state live in memory and are cleared when the server restarts. Players cannot join once a game has started, and a player who disconnects mid-game leaves it.
 
 ## Run in development
 
@@ -47,6 +47,8 @@ Room rules are covered by `npm test`. `npm run lint` checks the source, and `npm
 ## Configuration
 
 `PORT` (default `3000`) is the HTTP port.
+
+`HOST_PASSWORD` protects `/host`, `/editor` and the quiz API. Players don't need it. A sign-in lasts 12 hours, and ten wrong passwords lock sign-in for ten minutes. If it is unset, anyone can host games and edit quizzes.
 
 `DB_PATH` (default `data/slophoot.db`) is the SQLite quiz database. An empty database gets a demo quiz. In Docker, mount a volume at `/app/data` to keep quizzes across deploys.
 

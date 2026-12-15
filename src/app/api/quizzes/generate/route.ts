@@ -12,6 +12,8 @@ import {
   type GenerationGate,
   type UploadedFile,
 } from "@/server/ai-quiz";
+import { isHostAllowed } from "@/server/host-auth";
+import { HOST_ERRORS } from "@/shared/validation";
 
 const NO_STORE = { "Cache-Control": "no-store" } as const;
 const DEFAULT_MODEL = "gpt-6-luna";
@@ -54,6 +56,10 @@ export async function GET(): Promise<Response> {
 
 export async function POST(request: Request): Promise<Response> {
   await connection();
+
+  if (!isHostAllowed(request.headers.get("cookie"))) {
+    return failure(HOST_ERRORS.signIn, 401);
+  }
 
   const apiKey = process.env.OPENAI_API_KEY;
   if (!apiKey) {

@@ -1,4 +1,4 @@
-import type { PointsMode, QuestionType } from "@/shared/events";
+import type { PointsMode, QuestionType, QuizQuestion } from "@/shared/events";
 import { QUESTION_TIME_DEFAULT } from "@/shared/quiz";
 
 /** True / false is a two-option choice question with the options fixed. */
@@ -115,4 +115,61 @@ export function toQuestionInput(draft: Draft): Record<string, unknown> {
     case "poll":
       return { ...base, type: "poll", options: draft.options };
   }
+}
+
+/** The inverse of `toQuestionInput`: loads a validated question (say, one the AI wrote) into the editor. */
+export function draftFromQuestion(key: number, question: QuizQuestion): Draft {
+  const base: Draft = {
+    ...blankDraft(key),
+    text: question.text,
+    time: String(question.time),
+    points: question.points,
+    explanation: question.explanation ?? "",
+    image: question.image ?? "",
+  };
+
+  switch (question.type) {
+    case "choice": {
+      const trueFalse =
+        question.options.length === 2 && question.options[0] === "True" && question.options[1] === "False";
+      return {
+        ...base,
+        type: trueFalse ? "truefalse" : "choice",
+        options: trueFalse ? base.options : question.options,
+        correct: question.correct,
+      };
+    }
+    case "multi":
+      return { ...base, type: "multi", options: question.options, corrects: question.correct };
+    case "text":
+      return { ...base, type: "text", answers: question.answers };
+    case "slider":
+      return {
+        ...base,
+        type: "slider",
+        min: String(question.min),
+        max: String(question.max),
+        target: String(question.correct),
+        tolerance: String(question.tolerance),
+      };
+    case "order":
+      return { ...base, type: "order", items: question.items };
+    case "pairs":
+      return { ...base, type: "pairs", pairs: question.pairs };
+    case "poll":
+      return { ...base, type: "poll", options: question.options };
+  }
+}
+
+/** True for the untouched starter question, so generated questions can replace it instead of following it. */
+export function isBlankDraft(draft: Draft): boolean {
+  return (
+    draft.text.trim() === "" &&
+    draft.explanation.trim() === "" &&
+    draft.image.trim() === "" &&
+    draft.options.every((option) => option.trim() === "") &&
+    draft.answers.every((answer) => answer.trim() === "") &&
+    draft.items.every((item) => item.trim() === "") &&
+    draft.pairs.every((pair) => pair.left.trim() === "" && pair.right.trim() === "")
+  );
 }

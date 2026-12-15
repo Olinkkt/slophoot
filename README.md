@@ -58,6 +58,20 @@ Room rules are covered by `npm test`. `npm run lint` checks the source, and `npm
 
 `ALLOWED_HOSTS` is an optional comma-separated list of hostnames or IP addresses this server should answer for. A port is optional (`localhost`, `127.0.0.1`, `192.168.1.20:3000`, `[::1]`). When the variable is set, HTTP requests and Socket.io connections whose `Host` header is not in the list are rejected. An entry without a port matches that host on any port; an entry with a port must match exactly. When `ALLOWED_HOSTS` is unset, every `Host` value is accepted and the origin check is unchanged. Set it when the process is reachable from a network you do not fully trust, so a DNS-rebinding client cannot pass the origin check by sending a matching `Host` and `Origin`.
 
+## AI quiz generation
+
+The quiz editor has a "Make a quiz with AI" panel. A teacher types a topic, or adds slides and notes (PDF, PPTX, DOCX, TXT, MD), picks the number of questions, difficulty and language, and gets a draft quiz in the editor to read through and fix before saving. The panel stays hidden until `ANTHROPIC_API_KEY` is set.
+
+The server sends PDFs to Claude as documents and reads the text out of PPTX and DOCX files itself (`src/server/ai-quiz.ts`). Claude must answer through a tool call, and every question is checked with the same rules as the editor (`validateQuizInput`), one by one, so a bad question is dropped instead of failing the quiz. Answer options are shuffled on the server, because models like to put the right answer first. Limits: 5 files, 8 MB each, 20 MB in total.
+
+`ANTHROPIC_API_KEY` enables generation. Keep it on the server only.
+
+`ANTHROPIC_MODEL` (default `claude-sonnet-5-5`) is the model used.
+
+`AI_ACCESS_CODE` is an optional code the editor asks for before generating. Set it if the site is reachable by people you don't trust, because anyone who can open the editor can otherwise spend your API credit.
+
+`AI_MAX_PER_HOUR` (default `30`) and `AI_MAX_CONCURRENT` (default `2`) cap generations for the whole server.
+
 ## Dependency audit
 
 `npm audit` reports [GHSA-vfj7-8cjw-p6xm](https://github.com/advisories/GHSA-vfj7-8cjw-p6xm) on upstream `braces` (a transitive ESLint dependency, dev-only). It only expands glob patterns from this repo's own ESLint config, so the advisory is accepted. Do not run `npm audit fix --force` to clear it: that downgrades `eslint-config-next`.

@@ -7,7 +7,7 @@ Context: private project for one class (16 students + 1 teacher). Not competing 
 1. **Meme layer** (later): meme images as question backgrounds, meme reactions on right/wrong, meme on the podium. Keep an image field on questions. ~1h per piece.
 2. **Class-specific content**: questions about the teacher, school, running jokes; use player names in questions. Content only, no code.
 3. **Funny end-of-game titles**: "Fastest wrong answer", "Always picks B", from per-player stats. ~2h.
-4. **Teacher-friendly editing**: make a quiz fast on a phone; optional AI generation from lesson notes. ~1 day.
+4. **Teacher-friendly editing**: make a quiz fast on a phone; AI generation from a topic or lesson files is done (editor, "Make a quiz with AI").
 5. **Team mode**: 16 students become 4 teams of 4. ~2 days.
 
 ## Other angles

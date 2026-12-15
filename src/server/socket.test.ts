@@ -626,4 +626,37 @@ describe("game socket", () => {
       delete process.env.HOST_PASSWORD;
     }
   });
+
+  it("lets only the host remove a player", { timeout: 5000 }, async () => {
+    const store = createRoomStore({ randomPin: pins(4321) });
+
+    await withServer(store, async (port) => {
+      const host = await connect(port);
+      const ada = await connect(port);
+      const bob = await connect(port);
+      openClients.push(host, ada, bob);
+
+      const created = waitFor<LobbyUpdate>(host, "lobby:update");
+      host.emit("host:create");
+      await created;
+      for (const [player, nickname] of [[ada, "Ada"], [bob, "Bob"]] as const) {
+        const joined = waitFor<LobbyUpdate>(player, "lobby:update");
+        player.emit("player:join", { pin: "4321", nickname });
+        await joined;
+      }
+
+      // One socket's events are handled in order, so the join error proves the kick was seen.
+      const answered = waitFor(bob, "join:error");
+      bob.emit("host:kick", { pin: "4321", nickname: "Ada" });
+      bob.emit("player:join", { pin: "0000", nickname: "Bob" });
+      await answered;
+      assert.equal(store.getRoom("4321")?.players.length, 2);
+
+      const kicked = waitFor<undefined>(ada, "player:kicked");
+      const updated = waitFor<LobbyUpdate>(bob, "lobby:update");
+      host.emit("host:kick", { pin: "4321", nickname: "Ada" });
+      await kicked;
+      assert.deepEqual((await updated).players, [{ nickname: "Bob" }]);
+    });
+  });
 });

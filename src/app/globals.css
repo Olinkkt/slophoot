@@ -763,6 +763,35 @@ body {
     transform 250ms var(--ease-out);
 }
 
+.sh-chip-kick {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  /* Fills the chip, so the whole chip is the click target. */
+  margin: -10px -18px;
+  padding: 10px 18px;
+  border-radius: 6px;
+  cursor: pointer;
+}
+
+.sh-chip-kick svg {
+  opacity: 0.35;
+}
+
+.sh-chip-kick:focus-visible svg {
+  opacity: 1;
+}
+
+@media (hover: hover) {
+  .sh-chip-kick:hover {
+    text-decoration: line-through;
+  }
+
+  .sh-chip-kick:hover svg {
+    opacity: 1;
+  }
+}
+
 @starting-style {
   .sh-player-chip {
     opacity: 0;

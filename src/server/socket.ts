@@ -1,6 +1,7 @@
 import type { Server, Socket } from "socket.io";
 import type {
   ClientToServerEvents,
+  HostKickPayload,
   HostNextPayload,
   HostResumePayload,
   HostStartPayload,
@@ -80,6 +81,15 @@ function isNextPayload(payload: unknown): payload is HostNextPayload {
   }
 
   return typeof (payload as Record<string, unknown>).pin === "string";
+}
+
+function isKickPayload(payload: unknown): payload is HostKickPayload {
+  if (typeof payload !== "object" || payload === null) {
+    return false;
+  }
+
+  const record = payload as Record<string, unknown>;
+  return typeof record.pin === "string" && typeof record.nickname === "string";
 }
 
 function isAnswerPayload(payload: unknown): payload is PlayerAnswerPayload {
@@ -405,6 +415,29 @@ export function attachGameServer(
       if (room) {
         games.next(room.pin);
       }
+    });
+
+    socket.on("host:kick", (payload: HostKickPayload) => {
+      if (!isKickPayload(payload)) {
+        return;
+      }
+
+      const room = hostedRoom(socket, payload.pin);
+      const target = room?.players.find((player) => player.nickname === payload.nickname);
+      if (!target) {
+        return;
+      }
+
+      const result = store.disconnect(target.socketId);
+      if (result.type !== "player_left") {
+        return;
+      }
+
+      const roomChannel = channel(result.room.pin);
+      io.sockets.sockets.get(target.socketId)?.leave(roomChannel);
+      io.to(target.socketId).emit("player:kicked");
+      io.to(roomChannel).emit("lobby:update", toLobby(result.room));
+      games.removePlayer(result.room.pin, target.socketId);
     });
 
     socket.on("player:answer", (payload: PlayerAnswerPayload) => {

@@ -34,8 +34,12 @@ export default function EditorPage() {
     });
     setTitle((current) => (current.trim() ? current : quiz.title));
     const skipped = dropped > 0 ? ` ${dropped} unusable ${dropped === 1 ? "question was" : "questions were"} skipped.` : "";
+    const starterOnly = questions.length === 1 && questions[0] !== undefined && isBlankDraft(questions[0]);
+    const room = QUIZ_QUESTIONS_MAX - (starterOnly ? 0 : questions.length);
+    const added = Math.max(0, Math.min(room, generated.length));
+    const full = added < generated.length ? ` A quiz holds ${QUIZ_QUESTIONS_MAX} questions, so the rest were left out.` : "";
     setNotice(null);
-    setAiNotice(`Added ${generated.length} questions below. Read them through, fix what you like, then save.${skipped}`);
+    setAiNotice(`Added ${added} questions below. Read them through, fix what you like, then save.${skipped}${full}`);
   };
 
   const save = async () => {

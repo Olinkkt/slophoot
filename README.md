@@ -60,17 +60,17 @@ Room rules are covered by `npm test`. `npm run lint` checks the source, and `npm
 
 ## AI quiz generation
 
-The quiz editor has a "Make a quiz with AI" panel. A teacher types a topic, or adds slides and notes (PDF, PPTX, DOCX, TXT, MD), picks the number of questions, difficulty and language, and gets a draft quiz in the editor to read through and fix before saving. The panel stays hidden until `ANTHROPIC_API_KEY` is set.
+The quiz editor has a "Make a quiz with AI" panel. A teacher types a topic, or adds slides and notes (PDF, PPTX, DOCX, TXT, MD), picks the number of questions, difficulty and language, and gets a draft quiz in the editor to read through and fix before saving. The panel stays hidden until `OPENAI_API_KEY` is set.
 
-The server sends PDFs to Claude as documents and reads the text out of PPTX and DOCX files itself (`src/server/ai-quiz.ts`). Claude must answer through a tool call, and every question is checked with the same rules as the editor (`validateQuizInput`), one by one, so a bad question is dropped instead of failing the quiz. Answer options are shuffled on the server, because models like to put the right answer first. Limits: 5 files, 8 MB each, 20 MB in total.
+The server passes the files to the OpenAI Responses API as they are and asks for a strict JSON schema (`src/server/ai-quiz.ts`). Questions that break the editor's rules, such as one with no right answer, are skipped. Limits: 5 files, 8 MB each, 20 MB in total.
 
-`ANTHROPIC_API_KEY` enables generation. Keep it on the server only.
+`OPENAI_API_KEY` enables generation. Keep it on the server only.
 
-`ANTHROPIC_MODEL` (default `claude-sonnet-5-5`) is the model used.
+`OPENAI_MODEL` (default `gpt-6-luna`) is the model used. It has to be a reasoning model that supports structured outputs and file input.
 
-`AI_ACCESS_CODE` is an optional code the editor asks for before generating. Set it if the site is reachable by people you don't trust, because anyone who can open the editor can otherwise spend your API credit.
+`AI_ACCESS_CODE` is an optional code the editor asks for before generating. Set it if the site is reachable by people you don't trust, because anyone who can open the editor can otherwise spend your API credit. Ten wrong codes lock generation for ten minutes.
 
-`AI_MAX_PER_HOUR` (default `30`) and `AI_MAX_CONCURRENT` (default `2`) cap generations for the whole server.
+`AI_MAX_PER_HOUR` (default `30`) caps generations for the whole server. At most two run at once.
 
 ## Dependency audit
 

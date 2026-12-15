@@ -52,11 +52,10 @@ Navigate to the **Environment Variables** tab in your application and set the fo
 | `ALLOWED_ORIGINS` | `https://quiz.example.com` *(optional)* | Comma-separated list of allowed WebSocket browser origins. If unset, origins matching the request `Host` header are allowed automatically. |
 | `HOST_CREATE_COOLDOWN_MS` | `1000` *(optional)* | Cooldown in milliseconds between room creation attempts per connection (default: `1000`). |
 | `HOST_CREATE_MAX_PER_IP` | `20` *(optional)* | Maximum active rooms allowed per client IP (default: `20`). |
-| `ANTHROPIC_API_KEY` | `sk-ant-...` *(optional)* | Turns on AI quiz generation in the editor. Runtime only, never "Available at Buildtime". Without it the AI panel is hidden. |
-| `ANTHROPIC_MODEL` | `claude-sonnet-5-5` *(optional)* | Model used for generation (default: `claude-sonnet-5-5`). |
+| `OPENAI_API_KEY` | `sk-...` *(optional)* | Turns on AI quiz generation in the editor. Runtime only, never "Available at Buildtime". Without it the AI panel is hidden. |
+| `OPENAI_MODEL` | `gpt-6-luna` *(optional)* | Model used for generation (default: `gpt-6-luna`). |
 | `AI_ACCESS_CODE` | `choose-a-code` *(optional)* | If set, the editor asks for this code before generating. Recommended when the site is public. |
 | `AI_MAX_PER_HOUR` | `30` *(optional)* | Generations allowed per hour for the whole server (default: `30`). |
-| `AI_MAX_CONCURRENT` | `2` *(optional)* | Generations that may run at the same time (default: `2`). |
 
 > [!TIP]
 > If you are testing with dynamic hostnames or unsure of your final domain yet, leave `ALLOWED_HOSTS` and `ALLOWED_ORIGINS` empty. The server defaults to accepting any valid host and matching origin.

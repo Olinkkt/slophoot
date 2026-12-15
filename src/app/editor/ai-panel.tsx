@@ -8,6 +8,7 @@ import type { QuizInput } from "@/shared/events";
 const FIELD = "h-11 w-full rounded border-2 border-line bg-white px-3 text-base text-sh-ink placeholder:text-[#767676]";
 const MAX_FILES = 5;
 const MAX_FILE_BYTES = 8 * 1024 * 1024;
+const MAX_TOTAL_BYTES = 20 * 1024 * 1024;
 const ACCEPT = ".pdf,.pptx,.docx,.txt,.md";
 const LANGUAGE_OPTIONS = [
   ["auto", "Same as the material"],
@@ -79,6 +80,10 @@ export function AiPanel({ onGenerated }: Props) {
         setError(`${file.name} is over ${megabytes(MAX_FILE_BYTES)}.`);
         continue;
       }
+      if (next.reduce((sum, other) => sum + other.size, file.size) > MAX_TOTAL_BYTES) {
+        setError(`Files can be ${megabytes(MAX_TOTAL_BYTES)} in total.`);
+        continue;
+      }
       if (!next.some((other) => other.name === file.name && other.size === file.size)) {
         next.push(file);
       }
@@ -106,14 +111,16 @@ export function AiPanel({ onGenerated }: Props) {
       form.set("count", count);
       form.set("difficulty", difficulty);
       form.set("language", language);
-      if (status.needsCode) {
-        form.set("code", code);
-      }
       for (const file of files) {
         form.append("files", file);
       }
 
-      const response = await fetch("/api/quizzes/generate", { method: "POST", body: form });
+      const response = await fetch("/api/quizzes/generate", {
+        method: "POST",
+        // Sent as a header so the server can check it before it reads the files.
+        headers: status.needsCode ? { "x-ai-code": encodeURIComponent(code) } : {},
+        body: form,
+      });
       const body = (await response.json().catch(() => null)) as
         | { quiz?: QuizInput; dropped?: number; error?: string }
         | null;

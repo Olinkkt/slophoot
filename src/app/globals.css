@@ -1060,6 +1060,65 @@ body {
   }
 }
 
+/* Answer tiles pop in one after another when a question starts. */
+.sh-tile-in {
+  animation: sh-tile-in 320ms var(--ease-out) both;
+}
+
+@keyframes sh-tile-in {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+
+/* Last seconds of the countdown: the number beats once a second. */
+.sh-urgent {
+  display: inline-block;
+  color: var(--sh-gold);
+  animation: sh-beat 1s var(--ease-in-out) infinite;
+}
+
+@keyframes sh-beat {
+  50% {
+    transform: scale(1.25);
+  }
+}
+
+/* Podium confetti. Pieces fall once and stay out of the way of taps. */
+.sh-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.sh-confetti > span {
+  position: absolute;
+  top: -24px;
+  display: block;
+  border-radius: 2px;
+  opacity: 0;
+  animation: sh-confetti-fall linear both;
+}
+
+@keyframes sh-confetti-fall {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) rotate(0deg);
+  }
+
+  85% {
+    opacity: 1;
+  }
+
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--sh-drift), 110vh, 0) rotate(var(--sh-spin));
+  }
+}
+
 /* Reduced motion: keep fades that aid comprehension, drop movement. */
 @media (prefers-reduced-motion: reduce) {
   .sh-pop,
@@ -1067,8 +1126,14 @@ body {
     animation-name: sh-fade;
   }
 
-  .sh-reveal {
+  .sh-reveal,
+  .sh-urgent,
+  .sh-tile-in {
     animation: none;
+  }
+
+  .sh-confetti {
+    display: none;
   }
 
   .sh-player-chip,

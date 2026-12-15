@@ -167,6 +167,8 @@ export type GameMe = {
   /** Null until the round is over, and always null for polls. */
   correct: boolean | null;
   gained: number;
+  /** Right answers in a row, counting this round. Zero until the round is over. */
+  streak: number;
 };
 
 export type GameState = {

@@ -3,8 +3,10 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { GoldButton, Logo, Stage } from "@/components/stage";
+import type { QuizInput } from "@/shared/events";
 import { QUIZ_QUESTIONS_MAX, QUIZ_TITLE_MAX, validateQuizInput } from "@/shared/quiz";
-import { blankDraft, toQuestionInput, type Draft } from "./draft";
+import { AiPanel } from "./ai-panel";
+import { blankDraft, draftFromQuestion, isBlankDraft, toQuestionInput, type Draft } from "./draft";
 import { QuestionCard } from "./question-card";
 
 type Notice = { ok: boolean; text: string };
@@ -18,9 +20,22 @@ export default function EditorPage() {
   const [questions, setQuestions] = useState<Draft[]>(() => [blankDraft(0)]);
   const [saving, setSaving] = useState(false);
   const [notice, setNotice] = useState<Notice | null>(null);
+  const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   const update = (key: number, change: (question: Draft) => Draft) => {
     setQuestions((current) => current.map((q) => (q.key === key ? change(q) : q)));
+  };
+
+  const addGenerated = (quiz: QuizInput, dropped: number) => {
+    const generated = quiz.questions.map((question) => draftFromQuestion(nextKey.current++, question));
+    setQuestions((current) => {
+      const kept = current.length === 1 && current[0] && isBlankDraft(current[0]) ? [] : current;
+      return [...kept, ...generated].slice(0, QUIZ_QUESTIONS_MAX);
+    });
+    setTitle((current) => (current.trim() ? current : quiz.title));
+    const skipped = dropped > 0 ? ` ${dropped} unusable ${dropped === 1 ? "question was" : "questions were"} skipped.` : "";
+    setNotice(null);
+    setAiNotice(`Added ${generated.length} questions below. Read them through, fix what you like, then save.${skipped}`);
   };
 
   const save = async () => {
@@ -71,6 +86,13 @@ export default function EditorPage() {
       <main className="relative z-1 mx-auto flex w-full max-w-2xl flex-col gap-4 px-4 py-8">
         <Logo className="mx-auto w-56" priority />
         <h1 className="text-center text-3xl font-black">Quiz editor</h1>
+
+        <AiPanel onGenerated={addGenerated} />
+        {aiNotice ? (
+          <p role="status" className="sh-notice self-center">
+            {aiNotice}
+          </p>
+        ) : null}
 
         <label htmlFor="quiz-title" className="sr-only">
           Quiz title

@@ -44,19 +44,27 @@ function useRemainingMs(game: ClientGame): number {
   return Math.max(0, game.leftMs - Math.max(0, now - game.receivedAt));
 }
 
+/** The last seconds get a pulse and a colour change. */
+const URGENT_MS = 5000;
+
 function Countdown({ game }: { game: ClientGame }) {
   const remaining = useRemainingMs(game);
   const total = (game.question?.time ?? 0) * 1000;
   const percent = total > 0 ? Math.min(100, (remaining / total) * 100) : 0;
+  const urgent = remaining > 0 && remaining <= URGENT_MS;
 
   return (
     <div className="flex min-w-32 items-center gap-3">
-      <span role="timer" aria-label="Seconds left" className="w-10 text-right text-2xl tabular-nums">
+      <span
+        role="timer"
+        aria-label="Seconds left"
+        className={`w-10 text-right text-2xl tabular-nums ${urgent ? "sh-urgent" : ""}`}
+      >
         {Math.ceil(remaining / 1000)}
       </span>
       <div className="h-3 flex-1 overflow-hidden rounded-full bg-white/25" aria-hidden="true">
         <div
-          className="sh-timer h-full w-full rounded-full bg-white"
+          className={`sh-timer h-full w-full rounded-full ${urgent ? "bg-sh-gold" : "bg-white"}`}
           style={{ clipPath: `inset(0 ${100 - percent}% 0 0 round 999px)` }}
         />
       </div>
@@ -146,6 +154,32 @@ function Explanation({ question }: { question: GameQuestion }) {
 }
 
 /** Podium order: everyone below 3rd first, then 3rd, 2nd, 1st, 60ms apart. */
+const CONFETTI_COLOURS = ["#c8102e", "#1368ce", "#bc8500", "#26890c", "#ffffff"] as const;
+const CONFETTI_PIECES = 28;
+
+/** A burst of paper from the top of the screen. Fixed positions, so server and browser render the same. */
+function Confetti() {
+  return (
+    <div className="sh-confetti" aria-hidden="true">
+      {Array.from({ length: CONFETTI_PIECES }, (_, index) => (
+        <span
+          key={index}
+          style={{
+            left: `${(index * 37 + 11) % 100}%`,
+            background: CONFETTI_COLOURS[index % CONFETTI_COLOURS.length],
+            animationDelay: `${(index * 53) % 900}ms`,
+            animationDuration: `${2200 + ((index * 131) % 1400)}ms`,
+            width: `${8 + (index % 3) * 3}px`,
+            height: `${12 + (index % 4) * 3}px`,
+            ["--sh-drift" as string]: `${((index * 29) % 120) - 60}px`,
+            ["--sh-spin" as string]: `${360 + ((index * 47) % 540)}deg`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 function riseDelay(index: number): number {
   return index >= 3 ? 0 : (3 - index) * 60;
 }
@@ -154,18 +188,27 @@ function Leaderboard({
   board,
   limit,
   celebrate = false,
+  stagger = false,
 }: {
   board: ClientGame["board"];
   limit: number;
   celebrate?: boolean;
+  /** Rows rise in one after another, top first. */
+  stagger?: boolean;
 }) {
   return (
     <ol aria-label="Leaderboard" className="flex flex-col gap-2">
       {board.slice(0, limit).map((entry, index) => (
         <li
           key={`${entry.nickname}-${index}`}
-          style={celebrate ? { animationDelay: `${riseDelay(index)}ms` } : undefined}
-          className={`flex items-center justify-between gap-4 rounded-md bg-white px-4 py-2 text-lg text-sh-navy shadow-[0_3px_0_rgb(0_0_0/0.35)] ${celebrate ? "sh-rise" : ""} ${celebrate && index === 0 ? "sh-rise-winner" : ""}`}
+          style={
+            celebrate
+              ? { animationDelay: `${riseDelay(index)}ms` }
+              : stagger
+                ? { animationDelay: `${300 + index * 70}ms` }
+                : undefined
+          }
+          className={`flex items-center justify-between gap-4 rounded-md bg-white px-4 py-2 text-lg text-sh-navy shadow-[0_3px_0_rgb(0_0_0/0.35)] ${celebrate || stagger ? "sh-rise" : ""} ${celebrate && index === 0 ? "sh-rise-winner" : ""}`}
         >
           <span className="flex min-w-0 items-center gap-3">
             <span className="w-6 text-right tabular-nums">{index + 1}</span>
@@ -199,6 +242,7 @@ export function HostGame({ game, onNext }: { game: ClientGame; onNext: () => voi
           <span>PIN {game.pin}</span>
         </Bar>
         <Phase key={phaseKey(game)}>
+          <Confetti />
           <h1 className="text-center text-4xl font-black">Final results</h1>
           {podium.length > 0 ? (
             <p className="sh-pop text-center text-2xl" style={{ animationDelay: "240ms" }}>
@@ -242,7 +286,7 @@ export function HostGame({ game, onNext }: { game: ClientGame; onNext: () => voi
             {showResults ? <HostSummary game={game} question={question} /> : null}
           </>
         ) : null}
-        {showResults ? <Leaderboard board={game.board} limit={5} /> : null}
+        {showResults ? <Leaderboard board={game.board} limit={5} stagger /> : null}
         <div className="mt-auto flex flex-wrap items-center justify-between gap-4 pb-4">
           <p role="status" className="text-lg">
             {showResults ? "" : `${game.answered} of ${game.playerCount} answered`}
@@ -279,7 +323,8 @@ function HostAnswers({
           return (
             <li
               key={index}
-              className={`sh-tile flex min-h-24 items-center gap-4 rounded-md px-5 py-4 text-xl shadow-[0_4px_0_rgb(0_0_0/0.35)] ${style.className} ${dimmed ? "opacity-40" : ""} ${showResults && hasAnswer && right ? "sh-reveal" : ""}`}
+              style={showResults ? undefined : { animationDelay: `${index * 70}ms` }}
+              className={`sh-tile flex min-h-24 items-center gap-4 rounded-md px-5 py-4 text-xl shadow-[0_4px_0_rgb(0_0_0/0.35)] ${style.className} ${dimmed ? "opacity-40" : ""} ${showResults && hasAnswer && right ? "sh-reveal" : ""} ${showResults ? "" : "sh-tile-in"}`}
             >
               <span aria-label={style.name} className="text-3xl">
                 {style.shape}
@@ -400,12 +445,13 @@ function OptionTiles({
           <button
             key={index}
             type="button"
+            style={{ animationDelay: `${index * 70}ms` }}
             disabled={locked}
             aria-pressed={question.type === "multi" || locked ? on : undefined}
             onClick={() => {
               onPick(index);
             }}
-            className={`sh-tile flex min-h-24 items-center gap-4 rounded-md px-5 py-4 text-left text-xl shadow-[0_4px_0_rgb(0_0_0/0.35)] ${style.className} ${fade} ${on ? "ring-4 ring-white" : ""}`}
+            className={`sh-tile sh-tile-in flex min-h-24 items-center gap-4 rounded-md px-5 py-4 text-left text-xl shadow-[0_4px_0_rgb(0_0_0/0.35)] ${style.className} ${fade} ${on ? "ring-4 ring-white" : ""}`}
           >
             <span aria-label={style.name} className="text-3xl">
               {style.shape}
@@ -767,13 +813,32 @@ function ScoreChip({ score }: { score: number }) {
   );
 }
 
+/** A short buzz when the round ends: one tap for right, two for wrong. Silent on devices without it. */
+function useResultBuzz(game: ClientGame) {
+  const correct = game.me?.correct ?? null;
+  const results = game.phase === "results";
+  const round = game.index;
+
+  useEffect(() => {
+    if (!results || typeof navigator.vibrate !== "function") {
+      return;
+    }
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      return;
+    }
+    navigator.vibrate(correct === true ? 40 : correct === false ? [60, 50, 60] : 0);
+  }, [results, round, correct]);
+}
+
 function PlayerPhase({ game, onAnswer }: { game: ClientGame; onAnswer: (answer: AnswerValue) => void }) {
+  useResultBuzz(game);
   const me = game.me;
   const question = game.question;
 
   if (game.phase === "podium") {
     return (
       <div className="flex flex-1 flex-col items-center justify-center gap-4 text-center">
+        {me && me.rank <= 3 ? <Confetti /> : null}
         <Logo className="sh-logo-join" />
         <h1 className="sh-pop text-4xl font-black">You finished #{me?.rank}</h1>
         <p className="text-2xl tabular-nums">{me?.score ?? 0} points</p>
@@ -810,6 +875,11 @@ function PlayerPhase({ game, onAnswer }: { game: ClientGame; onAnswer: (answer: 
             +{gained}
           </p>
         )}
+        {(me?.streak ?? 0) >= 2 ? (
+          <p className="sh-pop rounded-full bg-sh-gold px-4 py-1 text-xl" style={{ animationDelay: "160ms" }}>
+            🔥 {me?.streak} in a row
+          </p>
+        ) : null}
         {question?.points === "none" && !isPoll ? <p className="text-lg">No points on this one</p> : null}
         <p className="text-xl">
           You are #{me?.rank} of {game.playerCount}

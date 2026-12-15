@@ -98,10 +98,12 @@ describe("game manager", () => {
     const ann = manager.stateFor("1234", { socketId: "a" });
     assert.equal(ann?.me?.correct, true);
     assert.equal(ann?.me?.gained, 950);
+    assert.equal(ann?.me?.streak, 1);
     assert.equal(ann?.me?.rank, 1);
     const bob = manager.stateFor("1234", { socketId: "b" });
     assert.equal(bob?.me?.correct, false);
     assert.equal(bob?.me?.gained, 0);
+    assert.equal(bob?.me?.streak, 0);
     assert.equal(bob?.me?.rank, 2);
     manager.disposeAll();
   });

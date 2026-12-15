@@ -388,6 +388,7 @@ export function createGameManager(options: GameManagerOptions): GameManager {
         answered: player.choice !== null,
         correct: showAnswer ? player.correct : null,
         gained: showAnswer ? player.gained : 0,
+        streak: showAnswer ? player.streak : 0,
       };
     }
 

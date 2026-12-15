@@ -68,6 +68,20 @@ describe("generateQuiz", () => {
   const deps = { apiKey: "k", model: "m" };
   const reply = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });
 
+  it("only allows an empty answer when files are attached", async () => {
+    const sent: string[] = [];
+    const fetchImpl: typeof fetch = async (_url, init) => {
+      sent.push((JSON.parse(String(init?.body)) as { instructions: string }).instructions);
+      return new Response(JSON.stringify(completed(MODEL_QUIZ)));
+    };
+
+    await generateQuiz(OPTIONS, [], { ...deps, fetchImpl });
+    await generateQuiz(OPTIONS, [{ name: "a.txt", bytes: new Uint8Array([97]) }], { ...deps, fetchImpl });
+
+    assert.doesNotMatch(sent[0] ?? "", /return no questions/);
+    assert.match(sent[1] ?? "", /return no questions/);
+  });
+
   it("asks for strict JSON and sends files as they are", async () => {
     let body = "";
     let authorization = "";

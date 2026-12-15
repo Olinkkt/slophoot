@@ -121,6 +121,17 @@ export default function JoinPage() {
     setPhase("closed");
   });
 
+  const onKicked = useEffectEvent(() => {
+    joinedPinRef.current = null;
+    setHostReconnecting(false);
+    setJoining(false);
+    setGame(null);
+    setNickname("");
+    setErrors({ nickname: "The host removed you. Pick another nickname." });
+    setFormStep("nickname");
+    setPhase("form");
+  });
+
   const onHostReconnecting = useEffectEvent(() => {
     if (phase === "closed") {
       return;
@@ -158,6 +169,9 @@ export default function JoinPage() {
     const handleRoomClosed = () => {
       onRoomClosed();
     };
+    const handleKicked = () => {
+      onKicked();
+    };
     const handleDisconnect = () => {
       onDisconnect();
     };
@@ -179,6 +193,7 @@ export default function JoinPage() {
     socket.on("lobby:update", handleLobbyUpdate);
     socket.on("join:error", handleJoinError);
     socket.on("room:closed", handleRoomClosed);
+    socket.on("player:kicked", handleKicked);
     socket.on("disconnect", handleDisconnect);
     socket.on("lobby:hostReconnecting", handleHostReconnecting);
     socket.on("lobby:hostReconnected", handleHostReconnected);
@@ -199,6 +214,7 @@ export default function JoinPage() {
       socket.off("lobby:update", handleLobbyUpdate);
       socket.off("join:error", handleJoinError);
       socket.off("room:closed", handleRoomClosed);
+      socket.off("player:kicked", handleKicked);
       socket.off("disconnect", handleDisconnect);
       socket.off("lobby:hostReconnecting", handleHostReconnecting);
       socket.off("lobby:hostReconnected", handleHostReconnected);

@@ -205,6 +205,11 @@ export type HostNextPayload = {
   pin: string;
 };
 
+export type HostKickPayload = {
+  pin: string;
+  nickname: string;
+};
+
 export type PlayerAnswerPayload = {
   pin: string;
   /** The player's answer. See `AnswerValue` for the shape per question type. */
@@ -218,6 +223,7 @@ export interface ClientToServerEvents {
   "player:join": (payload: PlayerJoinPayload) => void;
   "host:start": (payload: HostStartPayload) => void;
   "host:next": (payload: HostNextPayload) => void;
+  "host:kick": (payload: HostKickPayload) => void;
   "player:answer": (payload: PlayerAnswerPayload) => void;
 }
 
@@ -227,6 +233,7 @@ export interface ServerToClientEvents {
   "host:error": (error: HostErrorPayload) => void;
   "host:ready": (payload: HostReadyPayload) => void;
   "room:closed": () => void;
+  "player:kicked": () => void;
   "lobby:hostReconnecting": () => void;
   "lobby:hostReconnected": () => void;
   "host:replaced": () => void;

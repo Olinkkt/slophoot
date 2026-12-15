@@ -1,6 +1,6 @@
 # Slophoot
 
-Self-hosted Kahoot-style quiz. The GitHub repository is [Olinkkt/slophoot](https://github.com/Olinkkt/slophoot); the app name is Slophoot. A host creates a room, players join with a PIN and nickname, the host picks a quiz and starts it, and everyone plays timed multiple-choice rounds with scoring, streaks and a final podium. Quizzes are made in the editor at `/editor` and stored in SQLite. Room and game state live in memory and are cleared when the server restarts. Players cannot join once a game has started, and a player who disconnects mid-game leaves it.
+Self-hosted Kahoot-style quiz. The GitHub repository is [Olinkkt/slophoot](https://github.com/Olinkkt/slophoot); the app name is Slophoot. A host creates a room (and can remove a player by clicking their nickname in the lobby), players join with a PIN and nickname, the host picks a quiz and starts it, and everyone plays timed multiple-choice rounds with scoring, streaks and a final podium. Quizzes are made in the editor at `/editor` and stored in SQLite. Room and game state live in memory and are cleared when the server restarts. Players cannot join once a game has started, and a player who disconnects mid-game leaves it.
 
 ## Run in development
 

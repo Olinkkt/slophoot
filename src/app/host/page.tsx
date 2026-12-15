@@ -31,7 +31,7 @@ const CHIP_STAGGER_MAX = 10;
  * Joined players. Chips that arrive in the same update (a reload with a full lobby,
  * or two students at once) enter 40ms apart; a single join enters right away.
  */
-function PlayerChips({ players }: { players: LobbyPlayer[] }) {
+function PlayerChips({ players, onKick }: { players: LobbyPlayer[]; onKick: (nickname: string) => void }) {
   const [seen, setSeen] = useState<LobbyPlayer[]>([]);
   const [delays, setDelays] = useState<Map<string, number>>(new Map());
 
@@ -57,7 +57,18 @@ function PlayerChips({ players }: { players: LobbyPlayer[] }) {
             className="sh-player-chip"
             style={delay > 0 ? { transitionDelay: `${delay}ms` } : undefined}
           >
-            {player.nickname}
+            <button
+              type="button"
+              className="sh-chip-kick"
+              title="Remove player"
+              aria-label={`Remove ${player.nickname}`}
+              onClick={() => {
+                onKick(player.nickname);
+              }}
+            >
+              {player.nickname}
+              <X aria-hidden="true" size={18} />
+            </button>
           </li>
         );
       })}
@@ -534,6 +545,17 @@ export default function HostPage() {
     socket.emit("host:next", { pin: lobby.pin });
   }, [lobby, socket]);
 
+  const kickPlayer = useCallback(
+    (nickname: string) => {
+      if (!socket || !socket.connected || !lobby) {
+        return;
+      }
+
+      socket.emit("host:kick", { pin: lobby.pin, nickname });
+    },
+    [lobby, socket],
+  );
+
   const createRoom = useCallback(() => {
     if (!socket || !socket.connected) {
       return;
@@ -663,7 +685,7 @@ export default function HostPage() {
             {reclaiming ? "Reconnecting…" : "Waiting for players…"}
           </p>
         ) : (
-          <PlayerChips players={lobby.players} />
+          <PlayerChips players={lobby.players} onKick={kickPlayer} />
         )}
       </Stage>
     );
